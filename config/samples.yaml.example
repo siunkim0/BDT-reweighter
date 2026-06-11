@@ -1,0 +1,12 @@
+# Pseudo-data for the 3b/4b BDT-reweighting study (CMS-HIG-20-012 replication).
+# Copy to samples.yaml and fill in `path:` with your NanoAOD location.
+# TTToHadronic MC plays the role of collision data: both the 3b (source) and
+# 4b (target) samples are carved out of it by b-tag multiplicity.
+
+era: "2018"
+
+pseudodata:
+  TTToHadronic:
+    path: "FILL_ME/TTToHadronic_TuneCP5_13TeV-powheg-pythia8/*/*/NANOAOD_*.root"
+    max_files: 200        # subset for development; raise for full statistics
+    step_size: "200 MB"   # uproot.iterate chunk size

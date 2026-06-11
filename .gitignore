@@ -1,0 +1,16 @@
+# machine-specific sample paths — commit samples.yaml.example instead
+config/samples.yaml
+
+# environments
+.venv/
+__pycache__/
+*.pyc
+
+# pipeline outputs
+data/
+logs/
+plots/
+reports/
+
+# paper PDF (linked from README via arXiv instead)
+*.pdf

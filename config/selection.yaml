@@ -1,0 +1,69 @@
+# Event selection and reweighter configuration.
+# Mirrors CMS-HIG-20-012 (X -> YH -> bbbb), 2018 column of Table 1,
+# simplified for Delphes-free NanoAOD MC pseudo-data (no HLT emulation).
+
+jets:
+  pt_min: 30.0          # GeV, baseline jet selection
+  abs_eta_max: 2.5      # 2017-2018 acceptance
+  jet_id_bit: 2         # Jet_jetId & 2 -> tight WP
+  pu_id_bit: 4          # Jet_puId & 4 -> loose WP, applied only for pt < 50
+  pu_id_pt_max: 50.0
+
+event:
+  # Offline thresholds at 90% of HLT turn-on, 2018 (paper Table 1),
+  # applied to the four highest-pT selected jets and HT.
+  pt_leading: [95.0, 80.0, 60.0, 60.0]
+  ht_min: 450.0
+
+lepton_veto:
+  ele_pt: 15.0
+  mu_pt: 10.0
+  abs_eta: 2.4
+  mu_iso_max: 0.25      # Muon_pfRelIso04_all
+
+btag:
+  branch: "Jet_btagDeepFlavB"   # DeepJet, as used by the paper for 2018
+  # 2018 UL DeepJet working points
+  loose: 0.0490
+  medium: 0.2783
+
+regions:
+  h_mass: 125.0
+  sr_halfwidth: 20.0    # |mH - 125| < 20        -> SR
+  vr_halfwidth: 30.0    # 20 < |mH - 125| < 30   -> VR
+  cr_halfwidth: 60.0    # 30 < |mH - 125| < 60   -> CR
+
+reweighter:
+  # hep_ml GBReweighter hyperparameters (paper Ref. [64], arXiv:1608.05806)
+  n_estimators: 60
+  learning_rate: 0.1
+  max_depth: 3
+  min_samples_leaf: 200
+  gb_args:
+    subsample: 0.6
+  # BDT input variables (paper Section 6)
+  features:
+    - mX                # reconstructed X mass (after H kinematic constraint)
+    - mY                # reconstructed Y mass
+    - pt_b1             # pT of the four selected b-jet candidates (pT-sorted)
+    - pt_b2
+    - pt_b3
+    - pt_b4
+    - pt_H
+    - eta_H
+    - pt_Y
+    - eta_Y
+    - dR_H              # ΔR between the two jets forming the H candidate
+    - dR_Y              # ΔR between the two jets forming the Y candidate
+    - boundary_dist     # orthogonal distance from mX - mY = 125 GeV boundary
+
+norm_fit:
+  # v2: mH-dependent normalization correction. The 4b/(reweighted 3b) ratio
+  # is fitted with a polynomial in (mH - 125) over the CR sidebands and
+  # interpolated into VR/SR. degree 0 disables (v1 behaviour: flat norm).
+  degree: 2
+  n_bins_per_sideband: 6
+
+train:
+  seed: 42
+  cr_holdout_fraction: 0.5   # half of CR for training, half for unbiased CR closure
